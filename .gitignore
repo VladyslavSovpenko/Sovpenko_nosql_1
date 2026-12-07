@@ -1,0 +1,17 @@
+# секрети
+.env
+
+# дані (великий CSV з Kaggle не комітимо)
+dataset.csv
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
