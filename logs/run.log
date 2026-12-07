@@ -1,0 +1,157 @@
+== 1. MongoDB у Docker ==
+Unable to find image 'mongo:8.0' locally
+8.0: Pulling from library/mongo
+4cd80df08cb2: Pulling fs layer
+f823a59ed0aa: Pulling fs layer
+13b8ce636400: Pulling fs layer
+4ffe74dc2991: Pulling fs layer
+7eaa03368b09: Pulling fs layer
+fd2d29310ce3: Pulling fs layer
+14b1c9b921ef: Pulling fs layer
+f03db95c7d0b: Pulling fs layer
+4ffe74dc2991: Waiting
+7eaa03368b09: Waiting
+fd2d29310ce3: Waiting
+14b1c9b921ef: Waiting
+f03db95c7d0b: Waiting
+f823a59ed0aa: Verifying Checksum
+f823a59ed0aa: Download complete
+13b8ce636400: Verifying Checksum
+13b8ce636400: Download complete
+4cd80df08cb2: Verifying Checksum
+4cd80df08cb2: Download complete
+7eaa03368b09: Verifying Checksum
+7eaa03368b09: Download complete
+4ffe74dc2991: Verifying Checksum
+4ffe74dc2991: Download complete
+fd2d29310ce3: Verifying Checksum
+fd2d29310ce3: Download complete
+f03db95c7d0b: Verifying Checksum
+f03db95c7d0b: Download complete
+4cd80df08cb2: Pull complete
+f823a59ed0aa: Pull complete
+13b8ce636400: Pull complete
+4ffe74dc2991: Pull complete
+7eaa03368b09: Pull complete
+fd2d29310ce3: Pull complete
+14b1c9b921ef: Verifying Checksum
+14b1c9b921ef: Download complete
+14b1c9b921ef: Pull complete
+f03db95c7d0b: Pull complete
+Digest: sha256:9441accde1ef1963cd2c03f8b375d0e68fd0eec1ee087fb5735a4a688023e4f4
+Status: Downloaded newer image for mongo:8.0
+a9ff6c26d113e4829c1abee6a2faaa52024017e79dc341c4fd2ceafc10bc50b0
+MongoDB готова
+== 2. Датасет ==
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  1138  100  1138    0     0   4815      0 --:--:-- --:--:-- --:--:--  4822
+  0 19.1M    0  115k    0     0   161k      0  0:02:01 --:--:--  0:02:01  161k100 19.1M  100 19.1M    0     0  15.4M      0  0:00:01  0:00:01 --:--:-- 36.1M
+  114001 dataset.csv
+== 3. Python-оточення ==
+
+[notice] A new release of pip is available: 26.1.2 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+Python 3.14.6
+== 4. 01_load_data.py ==
+Завантажуємо 114000 треків...
+Завантажено документів: 113999
+Приклад документа:
+{'_id': ObjectId('6b1682c0eb375a5ebce932ad'), 'Unnamed: 0': 0, 'track_id': '5SuOikwiRyPMVoIQDJUgSV', 'artists': 'Gen Hoshino', 'album_name': 'Comedy', 'track_name': 'Comedy', 'popularity': 73, 'duration_ms': 230666, 'explicit': False, 'danceability': 0.676, 'energy': 0.461, 'key': 1, 'loudness': -6.746, 'mode': 0, 'speechiness': 0.143, 'acousticness': 0.0322, 'instrumentalness': 1.01e-06, 'liveness': 0.358, 'valence': 0.715, 'tempo': 87.917, 'time_signature': 4, 'track_genre': 'acoustic'}
+== 5. 02_transform.js ==
+Трансформацію завершено.
+Документів у tracks: 113999
+Приклад документа:
+{
+  _id: ObjectId('6b1682c2ce1bcd15683c3640'),
+  track_id: '5SuOikwiRyPMVoIQDJUgSV',
+  album_name: 'Comedy',
+  track_name: 'Comedy',
+  popularity: 73,
+  duration_ms: 230666,
+  explicit: false,
+  track_genre: 'acoustic',
+  artists: [
+    'Gen Hoshino'
+  ],
+  audio_features: {
+    danceability: 0.676,
+    energy: 0.461,
+    loudness: -6.746,
+    speechiness: 0.143,
+    acousticness: 0.0322,
+    instrumentalness: 0.00000101,
+    liveness: 0.358,
+    valence: 0.715,
+    tempo: 87.917,
+    key: 1,
+    mode: 0,
+    time_signature: 4
+  },
+  duration_sec: 230.7,
+  popularity_tier: 'high'
+}
+== 6. part2 ==
+    1668 logs/part2.log
+== 7. part3 ==
+
+--- Завдання 1 — ДО індексу ---
+{
+  stages: 'SORT -> COLLSCAN',
+  indexName: null,
+  nReturned: 354,
+  totalKeysExamined: 0,
+  totalDocsExamined: 113999,
+  executionTimeMillis: 26
+}
+
+--- Завдання 1 — ПІСЛЯ індексу ---
+{
+  stages: 'FETCH -> IXSCAN',
+  indexName: 'genre_popularity_danceability',
+  nReturned: 354,
+  totalKeysExamined: 412,
+  totalDocsExamined: 354,
+  executionTimeMillis: 1
+}
+
+--- Завдання 2 — ДО індексу ---
+{
+  stages: 'COLLSCAN',
+  indexName: null,
+  nReturned: 16141,
+  totalKeysExamined: 0,
+  totalDocsExamined: 113999,
+  executionTimeMillis: 48
+}
+
+--- Завдання 2 — ПІСЛЯ індексу ---
+{
+  stages: 'FETCH -> IXSCAN',
+  indexName: 'explicit_instrumentalness_speechiness',
+  nReturned: 16141,
+  totalKeysExamined: 16602,
+  totalDocsExamined: 16141,
+  executionTimeMillis: 13
+}
+
+--- Завдання 3 — запит як є (без проєкції) ---
+{
+  stages: 'FETCH -> IXSCAN',
+  indexName: 'genre_popularity_danceability',
+  nReturned: 317,
+  totalKeysExamined: 317,
+  totalDocsExamined: 317,
+  executionTimeMillis: 0
+}
+
+--- Завдання 3 — з проєкцією на поля індексу ---
+{
+  stages: 'PROJECTION_COVERED -> IXSCAN',
+  indexName: 'genre_popularity_danceability',
+  nReturned: 317,
+  totalKeysExamined: 317,
+  totalDocsExamined: 0,
+  executionTimeMillis: 0
+}
+== ГОТОВО ==

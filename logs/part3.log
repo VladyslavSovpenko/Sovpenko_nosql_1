@@ -1,0 +1,60 @@
+
+--- Завдання 1 — ДО індексу ---
+{
+  stages: 'SORT -> COLLSCAN',
+  indexName: null,
+  nReturned: 354,
+  totalKeysExamined: 0,
+  totalDocsExamined: 113999,
+  executionTimeMillis: 26
+}
+
+--- Завдання 1 — ПІСЛЯ індексу ---
+{
+  stages: 'FETCH -> IXSCAN',
+  indexName: 'genre_popularity_danceability',
+  nReturned: 354,
+  totalKeysExamined: 412,
+  totalDocsExamined: 354,
+  executionTimeMillis: 1
+}
+
+--- Завдання 2 — ДО індексу ---
+{
+  stages: 'COLLSCAN',
+  indexName: null,
+  nReturned: 16141,
+  totalKeysExamined: 0,
+  totalDocsExamined: 113999,
+  executionTimeMillis: 48
+}
+
+--- Завдання 2 — ПІСЛЯ індексу ---
+{
+  stages: 'FETCH -> IXSCAN',
+  indexName: 'explicit_instrumentalness_speechiness',
+  nReturned: 16141,
+  totalKeysExamined: 16602,
+  totalDocsExamined: 16141,
+  executionTimeMillis: 13
+}
+
+--- Завдання 3 — запит як є (без проєкції) ---
+{
+  stages: 'FETCH -> IXSCAN',
+  indexName: 'genre_popularity_danceability',
+  nReturned: 317,
+  totalKeysExamined: 317,
+  totalDocsExamined: 317,
+  executionTimeMillis: 0
+}
+
+--- Завдання 3 — з проєкцією на поля індексу ---
+{
+  stages: 'PROJECTION_COVERED -> IXSCAN',
+  indexName: 'genre_popularity_danceability',
+  nReturned: 317,
+  totalKeysExamined: 317,
+  totalDocsExamined: 0,
+  executionTimeMillis: 0
+}
